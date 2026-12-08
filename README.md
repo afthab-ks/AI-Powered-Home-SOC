@@ -66,6 +66,7 @@ flowchart TD
 |---|---|
 | `analyst.py` | Alert preparation, initial investigation, and Gemini analysis |
 | `sanitizer.py` | Masks common sensitive information before external AI analysis |
+| `tests/test_sanitizer.py` | Automated unit tests for sanitisation behaviour |
 | `monitor.py` | Basic Wazuh alert monitoring |
 | `monitor_priority.py` | Priority-based monitoring with a persistent SQLite queue |
 | `report_api.py` | Local API for retrieving incident reports |
@@ -156,3 +157,17 @@ curl http://127.0.0.1:8088/api/reports
 - `sanitizer.py` applies basic field-based and pattern-based masking to common identifiers before Gemini analysis.
 - Sanitisation does not guarantee complete anonymity. Passwords, API tokens, email addresses, and other unrecognised secrets may remain in free-form text.
 - Wazuh alerts may contain usernames, IP
+
+## Automated Tests
+
+The project includes automated unit tests for the sanitisation layer.
+
+Tests cover sensitive field masking, IP addresses with punctuation, identifiers in investigation findings, file paths, preservation of original input data, and retention of security context.
+
+Run the tests from the project root:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+These tests use synthetic data and do not call the Gemini API.
