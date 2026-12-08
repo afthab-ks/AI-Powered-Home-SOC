@@ -16,6 +16,7 @@ This project explores how Python automation and generative AI can assist with in
 
 - Monitors Wazuh security alert logs.
 - Extracts relevant information from alerts.
+- Sanitises common sensitive identifiers before sending alert context to Gemini.
 - Prioritises alerts using configured severity logic.
 - Maintains a persistent processing queue using SQLite.
 - Uses Google Gemini for AI-assisted alert analysis.
@@ -64,6 +65,7 @@ flowchart TD
 | File | Description |
 |---|---|
 | `analyst.py` | Alert preparation, initial investigation, and Gemini analysis |
+| `sanitizer.py` | Masks common sensitive information before external AI analysis |
 | `monitor.py` | Basic Wazuh alert monitoring |
 | `monitor_priority.py` | Priority-based monitoring with a persistent SQLite queue |
 | `report_api.py` | Local API for retrieving incident reports |
@@ -151,5 +153,6 @@ curl http://127.0.0.1:8088/api/reports
 ## Security and Privacy
 
 - Never upload real API keys, credentials, databases, or private alert logs.
-- The current implementation does not yet sanitise alert data before sending it to Gemini.
+- `sanitizer.py` applies basic field-based and pattern-based masking to common identifiers before Gemini analysis.
+- Sanitisation does not guarantee complete anonymity. Passwords, API tokens, email addresses, and other unrecognised secrets may remain in free-form text.
 - Wazuh alerts may contain usernames, IP

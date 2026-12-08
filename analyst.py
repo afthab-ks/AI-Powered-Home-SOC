@@ -7,7 +7,7 @@ import re
 import urllib.request
 import urllib.error
 from pathlib import Path
-
+from sanitizer import sanitize_for_gemini
 MODEL = "gemini-flash-lite-latest"
 API_KEY = os.environ.get("GEMINI_API_KEY")
 
@@ -190,16 +190,20 @@ def investigate_alert(alert):
 
 def ask_gemini(alert, initial_findings):
     """Send the alert and initial findings to Gemini."""
+    # Create sanitised copies for external AI analysis.
+    safe_alert, safe_findings = sanitize_for_gemini(
+        alert, initial_findings
+    )
     prompt = f"""
 You are a cautious cybersecurity SOC analyst.
 
 Analyse the following Wazuh alert and preliminary findings.
 
 ALERT:
-{json.dumps(alert, indent=2)}
+{json.dumps(safe_alert, indent=2)}
 
 PRELIMINARY FINDINGS:
-{json.dumps(initial_findings, indent=2)}
+{json.dumps(safe_findings, indent=2)}
 
 Return a JSON object containing:
 - summary: a simple explanation of the event
